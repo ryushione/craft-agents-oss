@@ -2924,6 +2924,11 @@ export class SessionManager implements ISessionManager {
       })
     }
 
+    // Notify all windows for this workspace that a session was created, so an
+    // RPC/CLI-created session appears in the sidebar without a workspace switch.
+    // Mirrors the session_deleted broadcast in deleteSession and the spawn-session path.
+    this.sendEvent({ type: 'session_created', sessionId: managed.id }, managed.workspace.id)
+
     return managedToSession(managed, isBranch ? { messages: managed.messages } : undefined)
   }
 
@@ -4073,10 +4078,9 @@ export class SessionManager implements ISessionManager {
           if (attachments.length > 0) fileAttachments = attachments
         }
 
-        // Notify renderer to hydrate full session metadata (including name)
-        // before streaming events arrive. Without this, the renderer creates
-        // a synthetic empty session and shows "New Chat" in the sidebar.
-        this.sendEvent({ type: 'session_created', sessionId: session.id }, managed.workspace.id)
+        // createSession() already broadcast session_created for this workspace,
+        // so the renderer has hydrated full metadata (including name) before
+        // streaming events arrive — no separate broadcast needed here.
 
         // Fire and forget — send the message but don't await completion
         this.sendMessage(session.id, request.prompt, fileAttachments).catch(err => {
@@ -7674,10 +7678,9 @@ export class SessionManager implements ISessionManager {
       this.persistSession(managed)
     }
 
-    // Notify renderer to hydrate full session metadata (including title)
-    // before streaming events arrive. Without this, the renderer may create
-    // a synthetic empty session and temporarily show "New chat".
-    this.sendEvent({ type: 'session_created', sessionId: session.id }, workspaceId)
+    // createSession() already broadcast session_created for this workspace, so
+    // the renderer has hydrated full metadata (including title) before streaming
+    // events arrive — no separate broadcast needed here.
 
     // Bind the new session to its Telegram forum topic if the matcher
     // declared `telegramTopic`. Done before `sendMessage` so the first
