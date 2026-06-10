@@ -38,6 +38,7 @@ import {
   handleAsyncOperation,
   handleWorkingDirectoryChanged,
   handlePermissionModeChanged,
+  handleThinkingLevelChanged,
   handleSessionModelChanged,
   handleConnectionChanged,
   handleUserMessage,
@@ -143,6 +144,9 @@ export function processEvent(
 
     case 'permission_mode_changed':
       return handlePermissionModeChanged(state, event)
+
+    case 'thinking_level_changed':
+      return handleThinkingLevelChanged(state, event)
 
     case 'session_model_changed':
       return handleSessionModelChanged(state, event)

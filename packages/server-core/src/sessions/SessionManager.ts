@@ -6815,6 +6815,7 @@ export class SessionManager implements ISessionManager {
       }
 
       sessionLog.info(`Session ${sessionId}: thinking level set to ${level}`)
+      this.sendEvent({ type: 'thinking_level_changed', sessionId, thinkingLevel: level }, managed.workspace.id)
       // Persist to disk
       this.persistSession(managed)
     }

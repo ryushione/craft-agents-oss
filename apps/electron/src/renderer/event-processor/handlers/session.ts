@@ -30,6 +30,7 @@ import type {
   AsyncOperationEvent,
   WorkingDirectoryChangedEvent,
   PermissionModeChangedEvent,
+  ThinkingLevelChangedEvent,
   SessionModelChangedEvent,
   LLMConnectionChangedEvent,
   UserMessageEvent,
@@ -458,6 +459,27 @@ export function handlePermissionModeChanged(
       modeVersion: event.modeVersion,
       changedAt: event.changedAt,
       changedBy: event.changedBy,
+    }],
+  }
+}
+
+/**
+ * Handle thinking_level_changed - update session thinking level
+ */
+export function handleThinkingLevelChanged(
+  state: SessionState,
+  event: ThinkingLevelChangedEvent
+): ProcessResult {
+  const { session, streaming } = state
+  return {
+    state: {
+      session: { ...session, thinkingLevel: event.thinkingLevel },
+      streaming,
+    },
+    effects: [{
+      type: 'thinking_level_changed',
+      sessionId: event.sessionId,
+      thinkingLevel: event.thinkingLevel,
     }],
   }
 }

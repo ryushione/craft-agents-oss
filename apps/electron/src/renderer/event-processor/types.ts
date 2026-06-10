@@ -6,6 +6,7 @@
  */
 
 import type { Session, Message, PermissionRequest, CredentialRequest, TypedError, PermissionMode, SessionStatus, AuthRequest, ToolDisplayMeta } from '../../shared/types'
+import type { ThinkingLevel } from '@craft-agent/shared/agent/thinking-levels'
 
 /**
  * Streaming state for a session - replaces streamingTextRef
@@ -306,6 +307,12 @@ export interface PermissionModeChangedEvent {
 /**
  * Session model changed event
  */
+export interface ThinkingLevelChangedEvent {
+  type: 'thinking_level_changed'
+  sessionId: string
+  thinkingLevel: ThinkingLevel
+}
+
 export interface SessionModelChangedEvent {
   type: 'session_model_changed'
   sessionId: string
@@ -500,6 +507,7 @@ export type AgentEvent =
   | WorkingDirectoryChangedEvent
   | WorkingDirectoryErrorEvent
   | PermissionModeChangedEvent
+  | ThinkingLevelChangedEvent
   | SessionModelChangedEvent
   | LLMConnectionChangedEvent
   | TaskBackgroundedEvent
@@ -523,6 +531,7 @@ export type Effect =
   | { type: 'credential_request'; request: CredentialRequest }
   | { type: 'generate_title'; sessionId: string; userMessage: string }
   | { type: 'permission_mode_changed'; sessionId: string; permissionMode: PermissionMode; previousPermissionMode?: PermissionMode; transitionDisplay?: string; modeVersion?: number; changedAt?: string; changedBy?: 'user' | 'system' | 'restore' | 'automation' | 'unknown' }
+  | { type: 'thinking_level_changed'; sessionId: string; thinkingLevel: ThinkingLevel }
   | { type: 'restore_input'; text: string }
   | { type: 'toast_error'; message: string }
 

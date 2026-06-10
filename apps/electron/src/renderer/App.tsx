@@ -824,6 +824,15 @@ export default function App() {
             }
             break
           }
+          case 'thinking_level_changed': {
+            setSessionOptions(prevOpts => {
+              const next = new Map(prevOpts)
+              const current = next.get(effect.sessionId) ?? defaultSessionOptions
+              next.set(effect.sessionId, { ...current, thinkingLevel: effect.thinkingLevel })
+              return next
+            })
+            break
+          }
           case 'credential_request': {
             setPendingCredentials(prevCreds => {
               const next = new Map(prevCreds)
