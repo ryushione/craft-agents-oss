@@ -1233,7 +1233,8 @@ async function cmdEnsureReviewer(client: CliRpcClient, args: CliArgs): Promise<v
   }
   const gotModel = readback?.model
   const gotThinking = readback?.thinkingLevel
-  if (gotModel !== model || gotThinking !== 'max') {
+  const modelMatches = gotModel === model || gotModel === `pi/${model}` || gotModel?.endsWith(`/${model}`)
+  if (!modelMatches || gotThinking !== 'max') {
     err(
       `tier assertion failed for session ${sessionId}: ` +
         `expected model=${model} thinkingLevel=max, got model=${gotModel ?? 'undefined'} thinkingLevel=${gotThinking ?? 'undefined'}`,
