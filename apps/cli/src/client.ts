@@ -128,10 +128,19 @@ export class CliRpcClient {
     })
   }
 
+  /** Re-establish the WebSocket connection after a disconnect. */
+  async reconnect(): Promise<string> {
+    this.ws?.close()
+    this.ws = null
+    this._connected = false
+    return this.connect()
+  }
+
   /** Send an RPC request and await the response. */
   async invoke(channel: string, ...args: unknown[]): Promise<unknown> {
     if (!this._connected || !this.ws) {
-      throw new Error(`Not connected (channel: ${channel})`)
+      if (this._destroyed) throw new Error(`Client destroyed (channel: ${channel})`)
+      await this.reconnect()
     }
 
     return new Promise((resolve, reject) => {

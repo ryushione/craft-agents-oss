@@ -1148,9 +1148,23 @@ function flattenLabelTree(labels: Array<{ id: string; name?: string; children?: 
   return out
 }
 
-/** Default LLM connection slug for a model: opus → claude-max, else pi-api-key (gpt-5.5). */
-function defaultConnectionForModel(model: string): string {
-  return /opus/i.test(model) ? 'claude-max' : 'pi-api-key'
+/** Resolve the LLM connection slug for a model by querying the server. */
+async function resolveConnectionForModel(client: CliRpcClient, model: string): Promise<string> {
+  try {
+    const connections = (await client.invoke('LLM_Connection:list')) as Array<{
+      slug: string
+      providerType?: string
+      models?: Array<{ id: string }>
+    }>
+    const byModel = connections.find((c) => c.models?.some((m) => m.id === model))
+    if (byModel) return byModel.slug
+    const isAnthropic = /^claude|opus|sonnet|haiku/i.test(model)
+    const byProvider = connections.find((c) =>
+      isAnthropic ? c.providerType === 'anthropic' : c.providerType !== 'anthropic',
+    )
+    if (byProvider) return byProvider.slug
+  } catch {}
+  return /^claude|opus|sonnet|haiku/i.test(model) ? 'claude-max' : 'chatgpt-plus'
 }
 
 /**
@@ -1168,9 +1182,9 @@ function defaultConnectionForModel(model: string): string {
 async function cmdEnsureReviewer(client: CliRpcClient, args: CliArgs): Promise<void> {
   const labelName = args.label ?? 'cc-reviewer-max'
   const model = args.model || 'gpt-5.5'
-  const connection = args.connection || defaultConnectionForModel(model)
 
   await client.connect()
+  const connection = args.connection || await resolveConnectionForModel(client, model)
   const workspaceId = await resolveWorkspace(client, args.workspace)
   if (!workspaceId) {
     err('No workspace available. Use --workspace <id>')
@@ -2406,7 +2420,7 @@ Commands:
                          asserting the tier on read-back (fail-closed). Prints the sessionId.
                          --label <name>      Label to resolve/create (default: cc-reviewer-max)
                          --model <id>        Model (default: gpt-5.5)
-                         --connection <slug> LLM connection (default: pi-api-key, or claude-max for opus)
+                         --connection <slug> LLM connection (auto-resolved from model if omitted)
   cancel <id>            Cancel in-progress processing
   invoke <channel> [...] Raw RPC call with JSON args
   listen <channel>       Subscribe to push events (Ctrl+C to stop)

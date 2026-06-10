@@ -266,9 +266,9 @@ describe('CliRpcClient', () => {
     silentServer.stop(true)
   })
 
-  it('invoke throws when not connected', async () => {
+  it('invoke attempts reconnect when not connected', async () => {
     const client = new CliRpcClient('ws://127.0.0.1:1')
-    await expect(client.invoke('system:homeDir')).rejects.toThrow('Not connected')
+    await expect(client.invoke('system:homeDir')).rejects.toThrow('WebSocket connection error')
     client.destroy()
   })
 
@@ -353,7 +353,7 @@ describe('CliRpcClient', () => {
     const client = new CliRpcClient(server.url)
     await client.connect()
     client.destroy()
-    await expect(client.invoke('system:homeDir')).rejects.toThrow('Not connected')
+    await expect(client.invoke('system:homeDir')).rejects.toThrow('Client destroyed')
   })
 
   it('connects over wss:// with TLS', async () => {
